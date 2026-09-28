@@ -62,7 +62,9 @@ make kill-gui                          # free ports 8010 / 5183 if a crashed run
 Web editor built like the 3D annotator (same layout and conventions): scene + camera picker, frame
 slider, camera strip, object list. Select / move / resize boxes, drag vertices (Shift+click an edge
 adds one, Alt+click deletes one), draw a box (B) or polygon (P), change class, delete / restore,
-remove a mask, revert an object or frame, and **A** marks a frame reviewed unchanged. Shortcuts are
+remove a mask, revert an object or frame, undo / redo per frame (Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
+one drag = one step; inside an unfinished polygon Ctrl+Z removes the last point), and **A** marks a
+frame reviewed unchanged. Shortcuts are
 listed in the footer.
 
 The source version is never written. The first save creates `<version>-reviewed` as a complete
