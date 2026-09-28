@@ -1,0 +1,29 @@
+# micropilot_2d_annotator — conda env for the 2D pipeline. Only SAM3 is vendored (thirdparty_lib/sam3);
+# no vLLM, LiDAR or 3D libs. Torch comes from the PyTorch cu130 index (sm_120 / Blackwell kernels),
+# pinned to the same torch/torchvision as micropilot_3d_annotation.
+#
+# Bootstrap order (scripts/setup_env.sh):
+#   1. this file                    (python + torch + runtime deps)
+#   2. pip install -e thirdparty_lib/sam3, then this package, under PIP_CONSTRAINT=constraints.txt
+#
+name: micropilot_2d_annotator
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+    - --extra-index-url https://download.pytorch.org/whl/cu130
+    - torch==2.13.0
+    - torchvision==0.28.0
+    - numpy<2                       # SAM3 pins numpy>=1.26,<2
+    - setuptools<81                 # SAM3 imports the removed `pkg_resources`
+    - pycocotools==2.0.11           # undeclared runtime import of SAM3
+    - einops==0.8.2                 # undeclared runtime import of SAM3
+    - psutil==7.2.2                 # undeclared runtime import of SAM3
+    - opencv-python-headless==4.11.0.86
+    - scipy==1.17.1
+    - pillow
+    - pyyaml
+    - huggingface_hub               # scripts/fetch_sam3.py
+    - pytest==9.1.1

@@ -1,0 +1,6 @@
+# pip constraints for the micropilot_2d_annotator env, applied via PIP_CONSTRAINT by
+# scripts/setup_env.sh after the env exists: installing SAM3 re-resolves its deps and must not move
+# numpy past SAM3's <2 pin or swap the cu130 torch for a different build.
+numpy<2
+torch==2.13.0
+torchvision==0.28.0

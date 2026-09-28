@@ -1,0 +1,25 @@
+# Instance prompts. One row = one SAM3 text prompt; several rows may share a class.
+#   coco_id  : YOLO class index = Ultralytics COCO-80 index (0-based: person 0, car 2, ...), so labels
+#              drop into a COCO-pretrained YOLO. `name` must then be that COCO name (checked at load).
+#              Ids >= 80 are our extensions for classes COCO does not have; they must be contiguous.
+#   name     : class name written to data.yaml
+#   prompt   : text given to SAM3 (what actually gets segmented)
+#   min_score: per-prompt detection score floor
+#   enabled  : skip without deleting
+classes:
+  - {coco_id: 0,  name: person,        prompt: "person",               min_score: 0.30}
+  - {coco_id: 1,  name: bicycle,       prompt: "bicycle",              min_score: 0.25}
+  - {coco_id: 2,  name: car,           prompt: "car",                  min_score: 0.30}
+  - {coco_id: 2,  name: car,           prompt: "golf cart",            min_score: 0.30}
+  - {coco_id: 3,  name: motorcycle,    prompt: "motorcycle",           min_score: 0.30}
+  - {coco_id: 5,  name: bus,           prompt: "bus",                  min_score: 0.30}
+  - {coco_id: 7,  name: truck,         prompt: "truck",                min_score: 0.30}
+  # no COCO trailer / construction vehicle: truck is the closest COCO class (as in the 3D coco_ids)
+  - {coco_id: 7,  name: truck,         prompt: "trailer",              min_score: 0.30}
+  - {coco_id: 7,  name: truck,         prompt: "construction vehicle", min_score: 0.25}
+  - {coco_id: 10, name: fire hydrant,  prompt: "fire hydrant",         min_score: 0.20}
+  - {coco_id: 16, name: dog,           prompt: "dog",                  min_score: 0.20}
+  # --- not in COCO
+  - {coco_id: 80, name: traffic cone,  prompt: "traffic cone",         min_score: 0.20}
+  - {coco_id: 81, name: barrier,       prompt: "barrier",              min_score: 0.25}
+  - {coco_id: 82, name: stroller,      prompt: "stroller",             min_score: 0.20}

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "micropilot-2d-annotator"
+version = "0.1.0"
+description = "SAM3.1 text-prompted 2D annotation of session camera images to YOLO boxes + masks"
+requires-python = ">=3.11"
+# Dependencies come from environment.yaml; installed with `pip install -e . --no-deps` so it can
+# never re-resolve torch/numpy and undo SAM3's `numpy<2` pin.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.scripts]
+micropilot-2d-annotator = "micropilot_2d_annotator.cli:main"
