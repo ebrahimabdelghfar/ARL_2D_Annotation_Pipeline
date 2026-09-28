@@ -52,6 +52,8 @@ def load_prompts(path: str) -> tuple[list[dict], list[str]]:
         rows = yaml.safe_load(f)["classes"]
     extra: dict[int, str] = {}
     for r in rows:
+        if r.get("suppress"):  # no class: its masks only remove detections, see suppress()
+            continue
         cid, name = int(r["coco_id"]), r["name"]
         if cid < len(COCO80):
             if COCO80[cid] != name:
@@ -190,6 +192,14 @@ def dedup(dets: list[dict], iou: float, nest: float) -> list[dict]:
     return [d for i, d in enumerate(kept) if i not in drop]
 
 
+def suppress(dets: list[dict], walls: list[np.ndarray], nest: float) -> list[dict]:
+    """Drop detections lying >= `nest` inside a `suppress: true` prompt's mask. For objects that
+    are really pictures: SAM3 correctly finds the armoured trucks and cars PAINTED on a mural, but
+    their masks are parts of the wall, so IoU against a whole-wall mask never matches them."""
+    return [d for d in dets if not any(np.logical_and(d["mask"], w).sum() >= nest * d["mask"].sum()
+                                       for w in walls)]
+
+
 def yolo_lines(dets: list[dict], hw: tuple[int, int], eps_px: float) -> tuple[list[str], list[str]]:
     """-> (seg lines, det lines), coordinates normalized to [0, 1]."""
     h, w = hw
@@ -297,7 +307,7 @@ def run(inputs: list[str], out: str, cfg: dict, prompts: list[dict], names: list
             for p in paths.values():
                 os.makedirs(p, exist_ok=True)
             img = Image.open(src).convert("RGB")
-            dets = []
+            dets, walls = [], []
             with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
                 state = proc.set_image(img)
                 for p in prompts:
@@ -306,9 +316,13 @@ def run(inputs: list[str], out: str, cfg: dict, prompts: list[dict], names: list
                     masks = o["masks"].squeeze(1).cpu().numpy()
                     for s, m in zip(scores, masks):
                         m = drop_specks(m, speck) if s >= p["min_score"] else None
-                        if m is not None and m.any():
+                        if m is None or not m.any():
+                            continue
+                        if p.get("suppress"):
+                            walls.append(m)
+                        else:
                             dets.append({"id": int(p["coco_id"]), "score": float(s), "mask": m})
-            dets = dedup(dets, dedup_iou, dedup_nest)
+            dets = suppress(dedup(dets, dedup_iou, dedup_nest), walls, dedup_nest)
             seg, det = yolo_lines(dets, (img.height, img.width), eps)
             _link_or_copy(src, os.path.join(paths["images"], os.path.basename(src)))
             with open(os.path.join(paths["labels_det"], stem + ".txt"), "w") as f:

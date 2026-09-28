@@ -18,7 +18,7 @@ LIMIT     ?= 0
 CONDA     = $(or $(addsuffix /bin/conda,$(shell ./scripts/find_conda.sh 2>/dev/null)),conda)
 CONDA_RUN = env -u PYTHONPATH PIP_CONSTRAINT=$(CONSTRAINTS) $(CONDA) run -n $(CONDA_ENV) --no-capture-output
 
-.PHONY: help setup env env-recreate vendor verify-env shell ckpt annotate debug test
+.PHONY: help setup env env-recreate vendor verify-env shell ckpt annotate debug annotator-gui kill-gui test
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -51,6 +51,13 @@ annotate: ## make annotate [INPUTS="dir ..."] [OUT=output] [LIMIT=n] [OVERWRITE=
 debug: ## Render labels onto images -> $(OUT)/_debug/<scene>/ + counts [SCENE=name] [N=12 per camera, 0=all]
 	$(CONDA_RUN) python -m micropilot_2d_annotator.debug --out $(OUT) --config $(CONFIG) \
 	  $(addprefix --scene ,$(SCENE)) --per-group $(or $(N),12)
+
+annotator-gui: ## Web editor for $(OUT)/<version>: fix labels, saved to <version>-reviewed [GUI_VERSION=v1.0-yolo]
+	@cd tools/2d_annotator_web && DATAROOT=$(abspath $(OUT)) VERSION=$(or $(GUI_VERSION),v1.0-yolo) ./start.sh
+
+kill-gui: ## Free the 2D annotator ports (8010, 5183) if a crashed run left them held
+	@fuser -k 8010/tcp 5183/tcp 2>/dev/null || true
+	@echo "2D annotator ports freed."
 
 test: ## Unit tests (no GPU needed)
 	$(CONDA_RUN) python -m pytest -q tests

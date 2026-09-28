@@ -6,6 +6,8 @@
 #   prompt   : text given to SAM3 (what actually gets segmented)
 #   min_score: per-prompt detection score floor
 #   enabled  : skip without deleting
+#   suppress : true = never exported; drops any detection lying >= dedup_nest inside its mask
+#              (no coco_id / name). For pictures of objects, e.g. vehicles painted on a mural.
 classes:
   - {coco_id: 0,  name: person,        prompt: "person",               min_score: 0.30}
   - {coco_id: 1,  name: bicycle,       prompt: "bicycle",              min_score: 0.25}
@@ -14,9 +16,12 @@ classes:
   - {coco_id: 3,  name: motorcycle,    prompt: "motorcycle",           min_score: 0.30}
   - {coco_id: 5,  name: bus,           prompt: "bus",                  min_score: 0.30}
   - {coco_id: 7,  name: truck,         prompt: "truck",                min_score: 0.30}
-  # no COCO trailer / construction vehicle: truck is the closest COCO class (as in the 3D coco_ids)
-  - {coco_id: 7,  name: truck,         prompt: "trailer",              min_score: 0.30}
-  - {coco_id: 7,  name: truck,         prompt: "construction vehicle", min_score: 0.25}
+  # no COCO trailer / construction vehicle: truck is the closest COCO class (as in the 3D coco_ids).
+  # Thresholds measured on 336 images (13 sessions): `trailer` below 0.5 was booths, kiosks, signs
+  # and billboards (the SWAT kiosk scored 0.40), its real hits `truck` already finds higher;
+  # `construction vehicle` >= 0.40 is forklifts, the SWAT truck, a floor scrubber, below is noise.
+  - {coco_id: 7,  name: truck,         prompt: "trailer",              min_score: 0.50}
+  - {coco_id: 7,  name: truck,         prompt: "construction vehicle", min_score: 0.40}
   - {coco_id: 10, name: fire hydrant,  prompt: "fire hydrant",         min_score: 0.20}
   - {coco_id: 16, name: dog,           prompt: "dog",                  min_score: 0.20}
   # --- not in COCO
@@ -25,3 +30,8 @@ classes:
   # (kerbs 0.21-0.27), and >= 0.35 held 2 false positives in 51 detections
   - {coco_id: 81, name: barrier,       prompt: "barrier",              min_score: 0.35}
   - {coco_id: 82, name: stroller,      prompt: "stroller",             min_score: 0.20}
+  # --- suppressors (never exported). `mural` >= 0.5 removed exactly the 6 painted vehicles (4
+  # trucks, 2 cars) out of 793 car+truck detections; at 0.3 it also took a real billboard trailer.
+  # Tested and rejected: `building` / `billboard` (they beat the real billboard trailer), `kiosk`,
+  # `booth`, `poster`, `painting` (never fire). `graffiti` finds 3 of the 6.
+  - {prompt: "mural", suppress: true, min_score: 0.50}

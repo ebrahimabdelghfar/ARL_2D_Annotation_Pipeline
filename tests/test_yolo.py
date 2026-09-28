@@ -5,7 +5,8 @@ import numpy as np
 import pytest
 
 from micropilot_2d_annotator.cli import (COCO80, _stamp_key, dedup, expand_inputs, list_images,
-                                         load_prompts, scene_name, write_data_yaml, yolo_lines)
+                                         load_prompts, scene_name, suppress, write_data_yaml,
+                                         yolo_lines)
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 
@@ -88,3 +89,18 @@ def test_dedup_group_vs_units():
     assert [d["score"] for d in dedup(dets[:2], 0.7, 0.8)] == [0.7]      # lone piece dropped
     other = {"id": 0, "score": 0.5, "mask": unit_a}                       # other class: untouched
     assert len(dedup([dets[0], other], 0.7, 0.8)) == 2
+
+
+def test_suppress_drops_only_what_lies_inside():
+    wall = np.zeros((10, 20), bool)
+    wall[:, :10] = True
+    painted, real = np.zeros((10, 20), bool), np.zeros((10, 20), bool)
+    painted[2:6, 2:8] = True    # inside the mural
+    real[4:10, 6:16] = True     # a car in front of it, mostly outside
+    dets = [{"id": 7, "score": 0.5, "mask": painted}, {"id": 2, "score": 0.9, "mask": real}]
+    assert [d["id"] for d in suppress(dets, [wall], 0.8)] == [2]
+
+
+def test_suppress_row_needs_no_class():
+    rows, names = load_prompts(os.path.join(ROOT, "config/prompts.yaml"))
+    assert any(r.get("suppress") for r in rows) and "mural" not in names

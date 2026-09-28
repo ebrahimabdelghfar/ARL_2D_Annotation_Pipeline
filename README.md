@@ -40,6 +40,37 @@ only grow: a prompts change that renumbers existing ids is refused — use a new
 ~0.5 s/image on an RTX PRO 4000 with the 14 default prompts, i.e. ~48 min for a 6 × 948-image
 session; `frame_stride` thins it.
 
+## Debug
+
+```bash
+make debug                       # every scene, 12 evenly spaced renders per camera / subfolder
+make debug SCENE=session_2026-08-12_17-22-46 N=0      # one scene, every image
+```
+
+Draws the exported labels back onto their images (filled mask + outline, box, class name), so it shows
+exactly what a trainer will read. Writes `output/_debug/<scene>/<group>/<name>.jpg` plus a grid
+`output/_debug/<scene>/index.jpg`, and prints images / empty images / objects per class per scene.
+
+## Review and correct — `make annotator-gui`
+
+```bash
+make annotator-gui                     # opens output/v1.0-yolo at http://localhost:5183
+make annotator-gui GUI_VERSION=v1.0-yolo-reviewed   # continue a review explicitly
+make kill-gui                          # free ports 8010 / 5183 if a crashed run held them
+```
+
+Web editor built like the 3D annotator (same layout and conventions): scene + camera picker, frame
+slider, camera strip, object list. Select / move / resize boxes, drag vertices (Shift+click an edge
+adds one, Alt+click deletes one), draw a box (B) or polygon (P), change class, delete / restore,
+remove a mask, revert an object or frame, and **A** marks a frame reviewed unchanged. Shortcuts are
+listed in the footer.
+
+The source version is never written. The first save creates `<version>-reviewed` as a complete
+dataset (images hard-linked, labels copied) and edits land there; `reviewed.json` records which
+frames were reviewed and when. Restarting resumes the review, and scenes annotated later are synced
+in. Import dataset… opens any folder with `data.yaml`, `images/` and `labels/`. The backend listens
+on 127.0.0.1 only.
+
 ## Output (Ultralytics layout)
 
 Like the 3D export's `output/v1.0-annotated/`, one versioned dataset under `OUT`:
@@ -63,4 +94,10 @@ One row per SAM3 prompt; `coco_id` is the YOLO class id (Ultralytics COCO-80, 0-
 must be that COCO name — checked at load. Several prompts can share a class: `golf cart`
 is labelled `car` (2), `trailer` / `construction vehicle` are `truck` (7). Classes COCO lacks
 (traffic cone, barrier, stroller) take contiguous ids from 80. When two prompts hit the same object
-(mask IoU ≥ `dedup_iou`), the higher score keeps it.
+(mask IoU ≥ `dedup_iou`), the higher score keeps it. Within a class, SAM3 also returns a row of
+barrier units as one group mask plus each unit: a mask covered by ≥ 2 nested same-class masks
+(`dedup_nest`) is dropped as the group, and a single nested mask is dropped as a part of its parent.
+
+Rows with `suppress: true` are never exported: any detection lying ≥ `dedup_nest` inside their mask is
+dropped. `mural` (≥ 0.5) removes vehicles painted on walls, which SAM3 otherwise labels as trucks and
+cars. Thresholds and rejected alternatives are recorded next to each row in the prompts file.

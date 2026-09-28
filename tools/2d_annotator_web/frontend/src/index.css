@@ -1,0 +1,502 @@
+:root {
+  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #1a1a1a;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --bg: #141418;
+  --panel: #1e1e24;
+  --line: #33333c;
+  --accent: #3b82f6;
+  --danger: #ef4444;
+  --muted: #9aa0aa;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+}
+
+.app-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.header {
+  height: 56px;
+  flex-shrink: 0;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand img {
+  height: 34px;
+  width: 34px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.brand h2 {
+  margin: 0;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.status {
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.status-ok { background: #14532d; color: #bbf7d0; }
+.status-err { background: #4c1d1d; color: #fecaca; }
+.status-busy { background: #1e3a5f; color: #bfdbfe; }
+
+.badge-dirty {
+  background: #78350f;
+  color: #fde68a;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.main-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  width: 330px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.viewport {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.canvas-row {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.canvas-container {
+  flex: 1;
+  background: #0b0b0f;
+  position: relative;
+  min-width: 0;
+}
+
+.overlay-controls {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: rgba(12, 12, 16, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.overlay-controls label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mouse-mode { display: flex; gap: 3px; }
+.mouse-mode .button { padding: 3px 9px; font-size: 12px; }
+
+.ortho-panel {
+  width: 380px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+}
+
+.ortho-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ortho-tabs .button { flex: 1; }
+
+.ortho-canvas {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+/* the ortho Canvas stays mounted underneath, so this covers it rather than replacing it */
+.placeholder.overlay {
+  position: absolute;
+  inset: 0;
+  background: #0b0b0f;
+}
+
+.placeholder {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 20px;
+}
+
+/* ---------------------------------------------------------------- cameras */
+
+.cameras-strip {
+  height: 190px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 8px;
+}
+
+/* The panel's aspect-ratio is set inline from the sensor's own width/height, and both the image
+   and the SVG overlay fill it exactly, so the projected boxes line up by construction. The old
+   markup let the image letterbox by object-fit while the SVG letterboxed by preserveAspectRatio,
+   which only agreed by accident. */
+.camera-view {
+  flex: 0 0 auto;
+  height: 100%;
+  position: relative;
+  background: #000;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.camera-view.expanded {
+  height: 100%;
+  transform: scale(1);
+  z-index: 2;
+  border-color: var(--accent);
+}
+
+.camera-view img,
+.camera-view svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.camera-view img { object-fit: fill; }
+
+.camera-label {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  border: none;
+  cursor: pointer;
+}
+
+.cameras-strip:has(.camera-view.expanded) .camera-view:not(.expanded) {
+  display: none;
+}
+
+.cameras-strip:has(.camera-view.expanded) {
+  height: 420px;
+}
+
+/* ---------------------------------------------------------------- sidebar bits */
+
+.panel-section {
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-section h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.frame-heading { display: flex; align-items: center; gap: 6px; }
+
+.frame-jump {
+  width: 5.5em;
+  font: inherit;
+  text-transform: none;
+}
+
+.row { display: flex; gap: 6px; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.grow { flex: 1; }
+.small { font-size: 12px; }
+.muted { color: var(--muted); }
+
+.list {
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+
+.list-item:hover { background: #26262e; }
+.list-item.selected { background: #1e3a5f; border-color: var(--accent); }
+.list-item.deleted { opacity: 0.45; text-decoration: line-through; }
+
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.chip {
+  background: #78350f;
+  color: #fde68a;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.field span { width: 52px; color: var(--muted); flex-shrink: 0; }
+.field select, .field input { flex: 1; min-width: 0; }
+
+.triplet { margin-top: 12px; }
+.triplet strong { font-size: 12px; color: var(--muted); }
+
+.prop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.prop-row label { width: 18px; color: var(--muted); font-size: 12px; }
+.prop-row input { flex: 1; min-width: 0; }
+
+input[type='number'],
+input[type='text'],
+select {
+  background: #101014;
+  color: #fff;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 5px 7px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.metadata { margin-top: 10px; font-size: 12px; }
+.metadata summary { cursor: pointer; color: var(--muted); }
+.metadata table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.metadata td { padding: 2px 4px; border-bottom: 1px solid #26262e; }
+.metadata td:first-child { color: var(--muted); }
+.metadata td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- buttons */
+
+.button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.button:hover { filter: brightness(1.12); }
+.button:disabled { opacity: 0.4; cursor: not-allowed; }
+.button-secondary { background: #33333c; }
+.button-danger { background: var(--danger); }
+.wide { width: 100%; margin-top: 8px; }
+
+/* ---------------------------------------------------------------- player */
+
+.media-player {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.media-player label { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+
+/* ---------------------------------------------------------------- modal */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.modal {
+  width: min(560px, 92vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  text-align: left;
+}
+
+.modal h3 { margin: 0 0 4px; }
+.modal input { font-family: inherit; }
+
+/* ---------------------------------------------------------------- fatal */
+
+.fatal {
+  max-width: 640px;
+  margin: 12vh auto;
+  padding: 24px;
+  text-align: center;
+}
+
+.fatal code {
+  background: #101014;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* ---------------------------------------------------------------- 2D editor */
+
+.viewport > .canvas-container { flex: 1; min-height: 0; overflow: hidden; }
+
+.image-canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.image-canvas svg { display: block; }
+
+.handle { fill: #fff; stroke: #000; cursor: pointer; }
+.handle-nw, .handle-se { cursor: nwse-resize; }
+.handle-ne, .handle-sw { cursor: nesw-resize; }
+.handle-n, .handle-s { cursor: ns-resize; }
+.handle-e, .handle-w { cursor: ew-resize; }
+
+.vertex { fill: var(--accent); stroke: #fff; cursor: grab; }
+.vertex:hover { fill: #fff; }
+
+.draft rect, rect.draft, .draft polyline { fill: none; stroke: #fff; }
+.draft circle { fill: #fff; stroke: #000; }
+
+.group-buttons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.group-buttons .button { padding: 3px 9px; font-size: 12px; }
+
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ok-text { color: #86efac; }
+.chip-new { background: #1e3a5f; color: #bfdbfe; }
+
+.quad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+.quad .prop-row label { width: 22px; }
+
+.camera-view { cursor: pointer; aspect-ratio: 1440 / 928; }
+.camera-view.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.camera-view img { object-fit: cover; }
+.cameras-strip { height: 120px; }
