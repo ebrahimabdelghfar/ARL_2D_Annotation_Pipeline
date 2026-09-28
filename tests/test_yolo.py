@@ -46,7 +46,7 @@ def test_dedup_keeps_higher_score():
     m[2:8, 2:8] = True
     dets = [{"id": 2, "score": 0.5, "mask": m}, {"id": 7, "score": 0.8, "mask": m},
             {"id": 0, "score": 0.4, "mask": ~m}]
-    assert [d["id"] for d in dedup(dets, 0.7)] == [7, 0]
+    assert [d["id"] for d in dedup(dets, 0.7, 0.8)] == [7, 0]
 
 
 def _touch(p):
@@ -77,3 +77,14 @@ def test_class_table_append_only(tmp_path):
     write_data_yaml(str(tmp_path), COCO80 + ["traffic cone", "barrier"])  # appended class: ok
     with pytest.raises(SystemExit):
         write_data_yaml(str(tmp_path), COCO80 + ["barrier"])  # id 80 renamed: refused
+
+
+def test_dedup_group_vs_units():
+    unit_a, unit_b, group = (np.zeros((10, 20), bool) for _ in range(3))
+    unit_a[2:8, 1:9] = unit_b[2:8, 11:19] = group[2:8, 1:19] = True
+    dets = [{"id": 81, "score": 0.7, "mask": group}, {"id": 81, "score": 0.4, "mask": unit_a},
+            {"id": 81, "score": 0.4, "mask": unit_b}]
+    assert [d["mask"].sum() for d in dedup(dets, 0.7, 0.8)] == [48, 48]  # group dropped
+    assert [d["score"] for d in dedup(dets[:2], 0.7, 0.8)] == [0.7]      # lone piece dropped
+    other = {"id": 0, "score": 0.5, "mask": unit_a}                       # other class: untouched
+    assert len(dedup([dets[0], other], 0.7, 0.8)) == 2

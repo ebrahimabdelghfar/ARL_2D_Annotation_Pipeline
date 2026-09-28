@@ -161,13 +161,33 @@ def mask_iou(a: np.ndarray, b: np.ndarray) -> float:
     return float(inter / (np.logical_or(a, b).sum() or 1))
 
 
-def dedup(dets: list[dict], iou: float) -> list[dict]:
-    """Across all prompts: highest score wins an object; lower-scored overlaps are dropped."""
+def dedup(dets: list[dict], iou: float, nest: float) -> list[dict]:
+    """1. Across all prompts: highest score wins an object; lower-scored overlaps are dropped.
+    2. Same class, nested (>= `nest` of the smaller mask inside the bigger): SAM3 returns a row
+       of barrier units both as one group mask and as each unit, and a unit covers only ~half the
+       group, so IoU never catches it. A parent that >= 2 nested dets cover to >= `nest` is that
+       group -> drop it, keep the units. A single nested det is a part -> drop the part.
+    """
     kept: list[dict] = []
     for d in sorted(dets, key=lambda d: -d["score"]):
         if all(mask_iou(d["mask"], k["mask"]) < iou for k in kept):
             kept.append(d)
-    return kept
+    area = [int(d["mask"].sum()) for d in kept]
+    drop: set[int] = set()
+    for p in sorted(range(len(kept)), key=lambda i: -area[i]):
+        if p in drop:
+            continue
+        kids = [c for c in range(len(kept)) if c != p and c not in drop and area[c] <= area[p]
+                and kept[c]["id"] == kept[p]["id"]
+                and np.logical_and(kept[c]["mask"], kept[p]["mask"]).sum() >= nest * area[c]]
+        if not kids:
+            continue
+        union = np.logical_or.reduce([kept[c]["mask"] for c in kids])
+        if len(kids) >= 2 and np.logical_and(union, kept[p]["mask"]).sum() >= nest * area[p]:
+            drop.add(p)
+        else:
+            drop.update(kids)
+    return [d for i, d in enumerate(kept) if i not in drop]
 
 
 def yolo_lines(dets: list[dict], hw: tuple[int, int], eps_px: float) -> tuple[list[str], list[str]]:
@@ -264,6 +284,7 @@ def run(inputs: list[str], out: str, cfg: dict, prompts: list[dict], names: list
     proc = Sam3Processor(model, confidence_threshold=min(p["min_score"] for p in prompts))
     eps = float(cfg.get("polygon_eps_px", 1.0))
     speck, dedup_iou = float(cfg.get("speck_min_frac", 0.02)), float(cfg.get("dedup_iou", 0.7))
+    dedup_nest = float(cfg.get("dedup_nest", 0.8))
 
     for scene, src_dir, items in jobs:
         t0, n_obj = time.time(), 0
@@ -287,7 +308,7 @@ def run(inputs: list[str], out: str, cfg: dict, prompts: list[dict], names: list
                         m = drop_specks(m, speck) if s >= p["min_score"] else None
                         if m is not None and m.any():
                             dets.append({"id": int(p["coco_id"]), "score": float(s), "mask": m})
-            dets = dedup(dets, dedup_iou)
+            dets = dedup(dets, dedup_iou, dedup_nest)
             seg, det = yolo_lines(dets, (img.height, img.width), eps)
             _link_or_copy(src, os.path.join(paths["images"], os.path.basename(src)))
             with open(os.path.join(paths["labels_det"], stem + ".txt"), "w") as f:

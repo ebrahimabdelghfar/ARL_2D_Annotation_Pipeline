@@ -18,7 +18,7 @@ LIMIT     ?= 0
 CONDA     = $(or $(addsuffix /bin/conda,$(shell ./scripts/find_conda.sh 2>/dev/null)),conda)
 CONDA_RUN = env -u PYTHONPATH PIP_CONSTRAINT=$(CONSTRAINTS) $(CONDA) run -n $(CONDA_ENV) --no-capture-output
 
-.PHONY: help setup env env-recreate vendor verify-env shell ckpt annotate test
+.PHONY: help setup env env-recreate vendor verify-env shell ckpt annotate debug test
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -47,6 +47,10 @@ ckpt: ## Resolve $(SAM3_CKPT): use it if present, else download from the gated H
 annotate: ## make annotate [INPUTS="dir ..."] [OUT=output] [LIMIT=n] [OVERWRITE=1]
 	$(CONDA_RUN) python -m micropilot_2d_annotator.cli $(INPUTS) --out $(OUT) \
 	  --config $(CONFIG) --prompts $(PROMPTS) --limit $(LIMIT) $(if $(OVERWRITE),--overwrite,)
+
+debug: ## Render labels onto images -> $(OUT)/_debug/<scene>/ + counts [SCENE=name] [N=12 per camera, 0=all]
+	$(CONDA_RUN) python -m micropilot_2d_annotator.debug --out $(OUT) --config $(CONFIG) \
+	  $(addprefix --scene ,$(SCENE)) --per-group $(or $(N),12)
 
 test: ## Unit tests (no GPU needed)
 	$(CONDA_RUN) python -m pytest -q tests

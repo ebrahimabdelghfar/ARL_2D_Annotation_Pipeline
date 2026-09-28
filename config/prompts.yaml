@@ -21,5 +21,7 @@ classes:
   - {coco_id: 16, name: dog,           prompt: "dog",                  min_score: 0.20}
   # --- not in COCO
   - {coco_id: 80, name: traffic cone,  prompt: "traffic cone",         min_score: 0.20}
-  - {coco_id: 81, name: barrier,       prompt: "barrier",              min_score: 0.25}
+  # 0.35, not 0.25: over 72 images every kerb, tyre, sign and car-body hit scored < 0.35
+  # (kerbs 0.21-0.27), and >= 0.35 held 2 false positives in 51 detections
+  - {coco_id: 81, name: barrier,       prompt: "barrier",              min_score: 0.35}
   - {coco_id: 82, name: stroller,      prompt: "stroller",             min_score: 0.20}
