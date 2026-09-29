@@ -1,7 +1,7 @@
 sam3:
   checkpoint: checkpoints/sam3.1_multiplex.pt   # `make ckpt`
 cameras: [fl, fm, fr, bl, bm, br]   # reads <session>/cameras/<cam>_camera_raw/*.jpg
-frame_stride: 1                     # 10 Hz frames are near-duplicates; raise to thin the dataset
+frame_stride: 5                     # 10 Hz frames are near-duplicates; raise to thin the dataset
 dedup_iou: 0.7                      # same object hit by two prompts ("car"/"golf cart", "car"/"truck"):
                                     # keep the higher score, one object = one label
 dedup_nest: 0.8                     # same-class group mask over >= 2 units (a row of barriers): drop the

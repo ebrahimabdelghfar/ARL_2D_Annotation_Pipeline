@@ -3,6 +3,7 @@ import os
 import cv2
 import numpy as np
 import pytest
+import yaml
 
 from micropilot_2d_annotator.cli import (COCO80, _stamp_key, dedup, expand_inputs, list_images,
                                          load_prompts, scene_name, suppress, write_data_yaml,
@@ -76,6 +77,7 @@ def test_scene_name_same_basename_other_source(tmp_path):
 def test_class_table_append_only(tmp_path):
     write_data_yaml(str(tmp_path), COCO80 + ["traffic cone"])
     write_data_yaml(str(tmp_path), COCO80 + ["traffic cone", "barrier"])  # appended class: ok
+    assert "path" not in yaml.safe_load((tmp_path / "data.yaml").read_text())  # portable root
     with pytest.raises(SystemExit):
         write_data_yaml(str(tmp_path), COCO80 + ["barrier"])  # id 80 renamed: refused
 

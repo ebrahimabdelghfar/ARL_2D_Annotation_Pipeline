@@ -94,7 +94,7 @@ def sync(src: str, dst: str) -> int:
                 text = fh.read()
             if f == "data.yaml":
                 cfg = yaml.safe_load(text)
-                cfg["path"] = os.path.abspath(dst)
+                cfg.pop("path", None)  # root = data.yaml's folder, portable across machines
                 text = yaml.safe_dump(cfg, sort_keys=False)
             _write_text(os.path.join(dst, f), text)
     return n

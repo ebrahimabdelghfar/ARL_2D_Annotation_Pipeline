@@ -237,8 +237,10 @@ def write_data_yaml(root: str, names: list[str]) -> None:
             raise SystemExit(f"ERROR: {path} was labelled with a different class table; use a new "
                              "export.version, or relabel every scene with --overwrite")
     # ponytail: val == train; split scenes into train/val dirs when a real val set is needed
+    # No "path" key: Ultralytics then roots the dataset at data.yaml's own folder, so the
+    # dataset keeps working after being moved to another machine.
     with open(path, "w") as f:
-        yaml.safe_dump({"path": os.path.abspath(root), "train": "images", "val": "images",
+        yaml.safe_dump({"train": "images", "val": "images",
                         "names": dict(enumerate(names))}, f, sort_keys=False)
 
 
@@ -304,9 +306,13 @@ def run(inputs: list[str], out: str, cfg: dict, prompts: list[dict], names: list
             seg_path = os.path.join(paths["labels"], stem + ".txt")
             if not overwrite and os.path.exists(seg_path):
                 continue  # done by an earlier run
+            try:
+                img = Image.open(src).convert("RGB")
+            except OSError as e:  # e.g. last frame truncated when the recorder stopped
+                print(f"WARNING: skipping unreadable {src}: {e}", flush=True)
+                continue
             for p in paths.values():
                 os.makedirs(p, exist_ok=True)
-            img = Image.open(src).convert("RGB")
             dets, walls = [], []
             with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
                 state = proc.set_image(img)

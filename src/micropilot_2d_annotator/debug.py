@@ -76,6 +76,7 @@ def run(out: str, version: str, scenes: list[str], per_group: int) -> None:
     used = {int(r[0]) for p in glob.glob(os.path.join(root, "labels", "**", "*.txt"), recursive=True)
             for r in _read(p)}
     colors = palette(used)
+    total, total_imgs, total_empty = Counter(), 0, 0
     for scene in scenes:
         labels = sorted(glob.glob(os.path.join(root, "labels", glob.escape(scene), "**", "*.txt"),
                                   recursive=True))
@@ -115,6 +116,13 @@ def run(out: str, version: str, scenes: list[str], per_group: int) -> None:
               f"{sum(counts.values())} objects, {len(tiles)} renders -> {os.path.dirname(sheet)}/")
         for cid, n in counts.most_common():
             print(f"  {cid:>3} {names.get(cid, '?'):<16} {n:>6}")
+        total.update(counts)
+        total_imgs, total_empty = total_imgs + len(labels), total_empty + empty
+
+    print(f"\nTOTAL: {len(scenes)} scenes, {total_imgs} images ({total_empty} with no objects), "
+          f"{sum(total.values())} objects")
+    for cid, n in total.most_common():
+        print(f"  {cid:>3} {names.get(cid, '?'):<16} {n:>6}")
 
 
 def main() -> None:
