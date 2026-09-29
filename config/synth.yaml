@@ -1,0 +1,36 @@
+# `make synth` — what to render. How it looks as captured (size, lens, sharpness, noise, JPEG) comes
+# from `sample`, never the scene.
+name: golf_test                         # -> data/synthetic/<name>/; another prompt or variations needs a new name
+n: 180                             # images (a re-run renders only the missing ones)
+seed: 0                            # image i uses seed + i
+# Describe the viewpoint, never the camera: "a camera mounted on a cart" draws the camera into the frame.
+prompt: >-
+  eye-level street view along a golf course cart path, people walking and golf carts driving on
+  the path, wide angle, everything in focus
+# Each image gets one value per axis, appended to the prompt. Every combination is used equally
+# often (shuffled by `seed`), so n = a multiple of the combination count (product of the axis
+# lengths, printed at start) keeps the set balanced. "" adds nothing. Editing axes changes which
+# image gets which combination, so it needs a new `name` (or delete the old output).
+variations:
+  weather:
+    - clear sunny sky
+    - overcast grey sky, soft shadows
+    - light rain, wet reflective path, puddles
+    - heavy rain, rain streaks, dark clouds
+    - morning fog, low visibility, distant trees fading into mist
+    - hazy dusty air
+  time_of_day:
+    - early morning, low sun, long shadows
+    - midday, harsh overhead sun
+    - late afternoon golden hour, warm light
+    - dusk, fading light, lamp posts on
+    - ""
+  crowd:
+    - a few people and one golf cart
+    - several groups of people and several golf carts
+    - few children playing with ball and several golf carts
+# The noise profile is the sample's: a daylight sample gives night/dusk images daylight-level noise.
+sample: ../micropilot_3d_annotation/data/session_2026-08-12_17-22-46/cameras/fm_camera_raw/*.jpg
+hfov: null                         # deg; only used when the sample has no camera_info or EXIF focal
+model: black-forest-labs/FLUX.1-schnell
+steps: 4

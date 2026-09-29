@@ -18,7 +18,7 @@ LIMIT     ?= 0
 CONDA     = $(or $(addsuffix /bin/conda,$(shell ./scripts/find_conda.sh 2>/dev/null)),conda)
 CONDA_RUN = env -u PYTHONPATH PIP_CONSTRAINT=$(CONSTRAINTS) $(CONDA) run -n $(CONDA_ENV) --no-capture-output
 
-.PHONY: help setup env env-recreate vendor verify-env shell ckpt annotate debug annotator-gui kill-gui test
+.PHONY: help setup env env-recreate vendor verify-env shell ckpt annotate debug annotator-gui kill-gui synth test
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -58,6 +58,10 @@ annotator-gui: ## Web editor for $(OUT)/<version>: fix labels, saved to <version
 kill-gui: ## Free the 2D annotator ports (8010, 5183) if a crashed run left them held
 	@fuser -k 8010/tcp 5183/tcp 2>/dev/null || true
 	@echo "2D annotator ports freed."
+
+synth: ## Render config/synth.yaml (prompt x weather/time/... variations) -> data/synthetic/<name>/ [SYNTH=cfg] [SAMPLE="img ..."] [N=n]
+	$(CONDA_RUN) python -m micropilot_2d_annotator.synth --config $(or $(SYNTH),config/synth.yaml) \
+	  $(if $(SAMPLE),--sample $(SAMPLE),) $(if $(N),--n $(N),)
 
 test: ## Unit tests (no GPU needed)
 	$(CONDA_RUN) python -m pytest -q tests

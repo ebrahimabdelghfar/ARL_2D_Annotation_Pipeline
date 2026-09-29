@@ -40,6 +40,44 @@ only grow: a prompts change that renumbers existing ids is refused — use a new
 ~0.5 s/image on an RTX PRO 4000 with the 14 default prompts, i.e. ~48 min for a 6 × 948-image
 session; `frame_stride` thins it.
 
+## Synthetic images — `make synth`
+
+```bash
+make synth                                      # renders config/synth.yaml -> data/synthetic/golf/
+make synth N=6                                  # quick look at the first 6
+make synth SYNTH=config/my_scene.yaml SAMPLE="/path/to/other_camera/*.jpg"
+make annotate INPUTS=data/synthetic/golf        # label them like any image folder
+```
+
+What to render lives in [config/synth.yaml](config/synth.yaml): `name`, `n`, `seed`, the `prompt`, and
+`variations`, a set of axes (weather, time of day, crowd, ...) whose values are appended to the
+prompt. Each image gets one value per axis, and every combination is used equally often, in an
+order shuffled by `seed`: an `n` that is a multiple of the combination count (90 in the shipped
+file) is balanced. Add, remove or rename axes freely; `""` is a value that adds nothing. For
+another scene, copy the file and change `name`.
+
+FLUX.1-schnell (Apache-2.0, gated: accept its terms on Hugging Face once; ~34 GB in the HF cache)
+renders the prompt, then the images get the look of the camera that shot `sample` (a glob in the config, or `SAMPLE=`). The sample only
+supplies how an image is captured, never what is in it:
+
+| From the sample | How | Applied as |
+|---|---|---|
+| size, K, distortion D | session frame: its `<cam>_camera_info/<stem>.csv`; other image: EXIF 35 mm focal, else the config's `hfov` | render at that size, then remap with D (barrel/pincushion of the raw image) |
+| sharpness | gradient drop under one extra σ=1 blur, strongest 2 % edges | Gaussian blur (optics) or unsharp mask (ISP sharpening), found by bisection to the same value |
+| sensor noise | per YCbCr channel var = a·Y + b from flat 8×8 blocks | Poisson-Gaussian noise, gain re-measured after JPEG until it matches |
+| JPEG | the sample's own quantization tables + chroma subsampling | same encoder settings (PNG sample → PNG out) |
+
+Up to 16 samples, evenly thinned, are pooled for the noise and sharpness estimates. Output is
+`data/synthetic/<name>/<i>.jpg` plus `generation.json`: the settings, the measured profile, and for
+every image its seed (`seed + i`), variation and full prompt, so the set can be split by condition.
+Re-running resumes and only renders the missing images; a bigger `n` appends. Changing the prompt,
+variations or seed under an existing `name` is refused. The noise is the sample's: a daylight sample
+gives dusk and rain images daylight-level noise. ~17 s/image, 17 GB VRAM peak on an RTX PRO 4000 (fp8 weight storage + CPU offload).
+
+Prompts: describe the viewpoint ("eye-level street view along the cart path, wide angle, everything
+in focus"), never the camera. "photo from a camera mounted on a golf cart" draws the camera into
+the frame, and without a viewpoint FLUX defaults to elevated, telephoto, shallow-focus shots.
+
 ## Debug
 
 ```bash

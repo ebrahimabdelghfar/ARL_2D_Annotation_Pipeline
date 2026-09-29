@@ -63,6 +63,14 @@ def main() -> None:
     check("sam3", _sam3)
     check("package", _pkg)
 
+    def _diffusers():
+        import diffusers
+        from diffusers import FluxPipeline  # noqa: F401
+
+        return diffusers.__version__
+
+    check("diffusers", _diffusers)
+
     if a.ckpt:
         def _infer():
             from PIL import Image

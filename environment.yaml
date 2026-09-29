@@ -1,5 +1,5 @@
 # micropilot_2d_annotator — conda env for the 2D pipeline. Only SAM3 is vendored (thirdparty_lib/sam3);
-# no vLLM, LiDAR or 3D libs. Torch comes from the PyTorch cu130 index (sm_120 / Blackwell kernels),
+# no vLLM, LiDAR or 3D libs; diffusers for `make synth`. Torch comes from the PyTorch cu130 index (sm_120 / Blackwell kernels),
 # pinned to the same torch/torchvision as micropilot_3d_annotation.
 #
 # Bootstrap order (scripts/setup_env.sh):
@@ -30,3 +30,7 @@ dependencies:
     - uvicorn==0.52.3
     - pytest==9.1.1
     - httpx==0.28.1                 # FastAPI TestClient (tests/test_annotator_backend.py)
+    - diffusers==0.40.0             # synth.py: FLUX.1-schnell (pulls huggingface_hub down to 1.x)
+    - transformers==5.17.0
+    - accelerate==1.15.0
+    - sentencepiece==0.2.2
