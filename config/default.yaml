@@ -1,13 +1,15 @@
 sam3:
-  checkpoint: checkpoints/sam3.1_multiplex.pt   # `make ckpt`
-cameras: [fl, fm, fr, bl, bm, br]   # reads <session>/cameras/<cam>_camera_raw/*.jpg
-frame_stride: 5                     # 10 Hz frames are near-duplicates; raise to thin the dataset
-dedup_iou: 0.7                      # same object hit by two prompts ("car"/"golf cart", "car"/"truck"):
-                                    # keep the higher score, one object = one label
-dedup_nest: 0.8                     # same-class group mask over >= 2 units (a row of barriers): drop the
-                                    # group, keep the units; a lone nested piece is dropped. Measured
-                                    # coverage of 6 barrier groups 0.92-0.99, same result 0.7-0.9
-speck_min_frac: 0.02                # drop mask parts < this x the largest part (3D stage1 drop_specks)
-polygon_eps_px: 1.0                 # approxPolyDP tolerance for the YOLO-seg polygon
+  checkpoint: checkpoints/sam3.1_multiplex.pt # `make ckpt`
+cameras: [fl, fm, fr, bl, bm, br] # reads <session>/cameras/<cam>_camera_raw/*.jpg
+frame_stride: 5 # 10 Hz frames are near-duplicates; raise to thin the dataset
+dedup_iou:
+  0.7 # same object hit by two prompts ("car"/"golf cart", "car"/"truck"):
+  # keep the higher score, one object = one label
+dedup_nest:
+  0.8 # same-class group mask over >= 2 units (a row of barriers): drop the
+  # group, keep the units; a lone nested piece is dropped. Measured
+  # coverage of 6 barrier groups 0.92-0.99, same result 0.7-0.9
+speck_min_frac: 0.02 # drop mask parts < this x the largest part (3D stage1 drop_specks)
+polygon_eps_px: 1.0 # approxPolyDP tolerance for the YOLO-seg polygon
 export:
-  version: v1.0-yolo                # dataset = <out>/<version>/; every input run is merged into it
+  version: v1.0-yolo # dataset = <out>/<version>/; every input run is merged into it

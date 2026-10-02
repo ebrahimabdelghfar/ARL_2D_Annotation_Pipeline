@@ -1,36 +1,38 @@
 # `make synth` — what to render. How it looks as captured (size, lens, sharpness, noise, JPEG) comes
 # from `sample`, never the scene.
-name: golf_test                         # -> data/synthetic/<name>/; another prompt or variations needs a new name
-n: 180                             # images (a re-run renders only the missing ones)
-seed: 0                            # image i uses seed + i
+name: golf_aramco_v1                     # prompt + axes changed -> new name
+n: 375                                   # = 3 x (5 x 5 x 5) combinations
+seed: 0                                  # image i uses seed + i
 # Describe the viewpoint, never the camera: "a camera mounted on a cart" draws the camera into the frame.
 prompt: >-
-  eye-level street view along a golf course cart path, people walking and golf carts driving on
-  the path, wide angle, everything in focus
+  eye-level view along a golf cart path on a desert golf course inside an oil company residential
+  compound in Dhahran, Eastern Province, Saudi Arabia, irrigated green grass fairways and lawns
+  meeting sandy desert rough, tall date palms, trimmed hedges and bushy trees, golf carts on the path, wide angle, everything in focus
 # Each image gets one value per axis, appended to the prompt. Every combination is used equally
 # often (shuffled by `seed`), so n = a multiple of the combination count (product of the axis
 # lengths, printed at start) keeps the set balanced. "" adds nothing. Editing axes changes which
 # image gets which combination, so it needs a new `name` (or delete the old output).
 variations:
   weather:
-    - clear sunny sky
-    - overcast grey sky, soft shadows
-    - light rain, wet reflective path, puddles
-    - heavy rain, rain streaks, dark clouds
-    - morning fog, low visibility, distant trees fading into mist
-    - hazy dusty air
+    - clear cloudless sky, crisp visibility
+    - humid coastal haze, soft washed-out distance, low contrast horizon
+    - shamal wind, blowing dust, yellowish haze, sand streaming across the path
+    - sudden heavy winter downpour, dark grey storm clouds, rain streaks, wet darkened pavement, damp ground
+    - just after heavy rain, large puddles of standing water pooling on the path, wet grass and sand, broken grey clouds
   time_of_day:
-    - early morning, low sun, long shadows
-    - midday, harsh overhead sun
+    - early morning, low sun, long shadows across the ground
+    - midday, overhead light, short shadows
     - late afternoon golden hour, warm light
-    - dusk, fading light, lamp posts on
+    - night, dark sky, path lit by tall floodlights and scattered lamp posts, golf cart headlights and red taillights
     - ""
   crowd:
-    - a few people and one golf cart
-    - several groups of people and several golf carts
-    - few children playing with ball and several golf carts
+    - one golf cart driving away on a grey interlocking paver path, lush green grass slope with a low green metal mesh fence on the left, trimmed hedges and a palm on the right, a modern clubhouse with a flat white overhanging roof and glass walls on the hill
+    - two golf carts one behind the other on a paved path beside a wide green fairway, rows of tall palm trees, tall light poles
+    - a golf cart coming toward the viewer, a golfer walking on the path edge, green fairway on one side and sandy rough with dry shrubs on the other
+    - several golf carts and a few golfers carrying golf bags on a narrow concrete path through sandy desert rough with dry shrubs and low sand mounds
+    - a white maintenance pickup truck and a golf cart on a paved road, traffic cones on the edge, a green lawn strip with palms and light poles, large white warehouse buildings in the background
 # The noise profile is the sample's: a daylight sample gives night/dusk images daylight-level noise.
 sample: ../micropilot_3d_annotation/data/session_2026-08-12_17-22-46/cameras/fm_camera_raw/*.jpg
-hfov: null                         # deg; only used when the sample has no camera_info or EXIF focal
+hfov: null                               # deg; only used when the sample has no camera_info or EXIF focal
 model: black-forest-labs/FLUX.1-schnell
 steps: 4
