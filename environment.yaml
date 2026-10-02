@@ -34,3 +34,12 @@ dependencies:
     - transformers==5.17.0
     - accelerate==1.15.0
     - sentencepiece==0.2.2
+    # examples/ training. ultralytics itself goes in --no-deps (scripts/setup_env.sh): it requires
+    # opencv-python, which shadows -headless and pulls numpy 2. These are its other deps, then YOLOv5's.
+    - ultralytics-thop==2.2.1
+    - ultralytics-platform==0.1.70
+    - polars==1.44.2
+    - nvidia-ml-py==13.615.71
+    - cloudpickle==3.1.2
+    - pandas==3.0.6
+    - seaborn==0.13.2

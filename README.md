@@ -111,6 +111,25 @@ frames were reviewed and when. Restarting resumes the review, and scenes annotat
 in. Import dataset… opens any folder with `data.yaml`, `images/` and `labels/`. The backend listens
 on 127.0.0.1 only.
 
+## Train — [examples/](examples/)
+
+```bash
+python examples/train.py                                   # Ultralytics yolo26n, boxes, 50 epochs
+python examples/train.py --model yolo11s-seg.pt            # a -seg model trains on the masks
+python examples/train.py --epochs 1 --limit 200            # smoke run
+examples/train_yolov5.sh                                   # original YOLOv5 (thirdparty_lib/yolov5), yolov5s
+EPOCHS=1 LIMIT=200 examples/train_yolov5.sh --cache ram    # extra args go to yolov5/train.py
+```
+
+Run them inside the env (`make shell`, or `conda activate micropilot_2d_annotator` with `PYTHONPATH`
+unset). Both first run [examples/prepare.py](examples/prepare.py), which builds the train/val split
+in `output/train/<version>-<detect|segment>/` and never writes into the dataset: whole scenes are held
+out for val (default: the last scene by name; `--val-scenes` / `VAL_SCENES=` to choose), since frames
+of one scene are near-duplicates. Detection reads `labels_det/`, segmentation `labels/`. Runs land in
+`output/runs/`, downloaded weights in `checkpoints/`. Both scripts set `YOLO_AUTOINSTALL=false`:
+YOLOv5's requirements check would otherwise pip-install `opencv-python`, which pulls numpy 2 over
+SAM3's pin. Ultralytics and YOLOv5 are AGPL-3.0, see [thirdparty_lib/MANIFEST.md](thirdparty_lib/MANIFEST.md).
+
 ## Output (Ultralytics layout)
 
 Like the 3D export's `output/v1.0-annotated/`, one versioned dataset under `OUT`:

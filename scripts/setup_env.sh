@@ -73,8 +73,10 @@ fi
 
 # ---------------------------------------------------------------- 3. submodules
 step "3/5 submodules"
-git -C "$ROOT" submodule update --init thirdparty_lib/sam3
-printf '  %-20s %s\n' sam3 "$(git -C "$ROOT/thirdparty_lib/sam3" rev-parse --short HEAD)"
+git -C "$ROOT" submodule update --init thirdparty_lib/sam3 thirdparty_lib/yolov5
+for lib in sam3 yolov5; do
+  printf '  %-20s %s\n' "$lib" "$(git -C "$ROOT/thirdparty_lib/$lib" rev-parse --short HEAD)"
+done
 echo "license + rationale: thirdparty_lib/MANIFEST.md"
 
 # ---------------------------------------------------------------- 4. build
@@ -84,6 +86,8 @@ torch_before="$(crun python -c 'import torch; print(torch.__version__)' | tr -d 
 crun pip install -e "$ROOT/thirdparty_lib/sam3"
 # --no-deps: pyproject declares none, and a resolution here could drift numpy off SAM3's pin
 crun pip install -e "$ROOT" --no-deps
+# examples/ trainer; its deps are in environment.yaml minus opencv-python (would replace -headless + numpy)
+crun pip install --no-deps ultralytics==8.4.165
 torch_after="$(crun python -c 'import torch; print(torch.__version__)' | tr -d '\r')"
 [ "$torch_before" = "$torch_after" ] || die "SAM3 install changed torch: $torch_before -> $torch_after"
 echo "torch unchanged: $torch_after"

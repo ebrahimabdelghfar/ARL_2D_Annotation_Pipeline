@@ -1,3 +1,6 @@
 [submodule "thirdparty_lib/sam3"]
 	path = thirdparty_lib/sam3
 	url = https://github.com/facebookresearch/sam3
+[submodule "thirdparty_lib/yolov5"]
+	path = thirdparty_lib/yolov5
+	url = https://github.com/ultralytics/yolov5
