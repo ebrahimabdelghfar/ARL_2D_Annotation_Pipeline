@@ -1,0 +1,46 @@
+# `make synth` — what to render. How it looks as captured (size, lens, sharpness, noise, JPEG) comes
+# from `sample`, never the scene.
+name: barriers_v1 # prompt + axes changed -> new name
+n: 625 # = 5 x 5 x 5 x 5 combinations
+seed: 0 # image i uses seed + i
+# Describe the viewpoint, never the camera: "a camera mounted on a car" draws the camera into the frame.
+# Prompt + axes are joined in order and cut at 256 T5 tokens, so barriers go first: a long tail loses
+# the scene, never the barriers.
+prompt: >-
+  driver's eye-level view along a city street in Dhahran, Eastern Province, Saudi Arabia, road
+  barriers on the road and beside the curb, asphalt lanes with white and yellow markings,
+  sidewalks, date palms, wide angle, everything in focus
+# Each image gets one value per axis, appended to the prompt. Every combination is used equally
+# often (shuffled by `seed`), so n = a multiple of the combination count (product of the axis
+# lengths, printed at start) keeps the set balanced. "" adds nothing. Editing axes changes which
+# image gets which combination, so it needs a new `name` (or delete the old output).
+variations:
+  barriers:
+    - a long line of grey concrete jersey barriers separating lanes, receding far into the distance
+    - red and white plastic water-filled barriers closing off a lane ahead, a road works sign beside them
+    - orange and white striped road closed barricades across the road, a detour arrow sign
+    - silver metal crowd control barriers along the sidewalk edge, one partly hidden behind a parked car
+    - faded dusty barriers of mixed types, some shifted out of line, around a roadside excavation with a sand pile
+  weather:
+    - clear cloudless sky, crisp visibility
+    - humid coastal haze, soft washed-out distance, low contrast horizon
+    - shamal wind, blowing dust, yellowish haze, sand streaming across the road
+    - heavy winter downpour, dark grey storm clouds, rain streaks, wet darkened asphalt
+    - just after heavy rain, puddles of standing water on the road reflecting the barriers, broken grey clouds
+  time_of_day:
+    - early morning, low sun, long shadows across the road
+    - midday, overhead light, short shadows
+    - late afternoon golden hour, warm light
+    - night, street lights and lamp posts, barrier reflectors and warning lights glowing in car headlights, red taillights
+    - ""
+  scene:
+    - a two-lane residential street with beige villas behind walls, cars parked along the curb
+    - a wide multi-lane boulevard with a palm-lined median, tall street lights, several cars and an SUV
+    - a car coming toward the viewer, a pedestrian on the sidewalk, shops with Arabic signs
+    - a roundabout ahead with cars entering, low buildings and a mosque minaret in the background
+    - a white pickup truck on an industrial road, chain-link fence, large white warehouses in the background
+# The noise profile is the sample's: a daylight sample gives night/dusk images daylight-level noise.
+sample: ../micropilot_3d_annotation/data/session_2026-08-12_17-22-46/cameras/fm_camera_raw/*.jpg
+hfov: null # deg; only used when the sample has no camera_info or EXIF focal
+model: black-forest-labs/FLUX.1-schnell
+steps: 4

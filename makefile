@@ -12,6 +12,8 @@ OUT       ?= output
 CONFIG    ?= config/default.yaml
 PROMPTS   ?= config/prompts.yaml
 LIMIT     ?= 0
+# what `make synth` renders, e.g. SYNTH=config/synth_cones.yaml
+SYNTH     ?= config/synth.yaml
 
 # Never bare `python`: this machine exports ROS 2's python3.10 site-packages on PYTHONPATH.
 # conda is resolved through scripts/find_conda.sh: make often sees no conda on PATH.
@@ -59,8 +61,8 @@ kill-gui: ## Free the 2D annotator ports (8010, 5183) if a crashed run left them
 	@fuser -k 8010/tcp 5183/tcp 2>/dev/null || true
 	@echo "2D annotator ports freed."
 
-synth: ## Render config/synth.yaml (prompt x weather/time/... variations) -> data/synthetic/<name>/ [SYNTH=cfg] [SAMPLE="img ..."] [N=n]
-	$(CONDA_RUN) python -m micropilot_2d_annotator.synth --config $(or $(SYNTH),config/synth.yaml) \
+synth: ## Render SYNTH config, default config/synth.yaml (prompt x weather/time/... variations) -> data/synthetic/<name>/ [SYNTH=config/synth_cones.yaml] [SAMPLE="img ..."] [N=n]
+	$(CONDA_RUN) python -m micropilot_2d_annotator.synth --config $(SYNTH) \
 	  $(if $(SAMPLE),--sample $(SAMPLE),) $(if $(N),--n $(N),)
 
 test: ## Unit tests (no GPU needed)
