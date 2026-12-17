@@ -1,13 +1,13 @@
 # micropilot_2d_annotation
 
 SAM 3.1 text-prompted segmentation of session camera images → YOLO labels (boxes + masks).
-The 2D sibling of `micropilot_3d_annotation`: same session data, same SAM3 pin, but images only —
+The 2D sibling of `ARL_2d_annotation`: same session data, same SAM3 pin, but images only —
 no LiDAR, no sync, no tracking. Every `<session>/cameras/<cam>_camera_raw/*.jpg` is labelled on its own.
 
 ## Setup
 
 ```bash
-make setup        # conda env micropilot_2d_annotator -> SAM3 submodule -> editable installs -> verify -> checkpoint
+make setup        # conda env ARL_2d_annotation -> SAM3 submodule -> editable installs -> verify -> checkpoint
 make verify-env   # includes one real SAM3 inference once the checkpoint exists
 make test
 ```
@@ -121,7 +121,7 @@ examples/train_yolov5.sh                                   # original YOLOv5 (th
 EPOCHS=1 LIMIT=200 examples/train_yolov5.sh --cache ram    # extra args go to yolov5/train.py
 ```
 
-Run them inside the env (`make shell`, or `conda activate micropilot_2d_annotator` with `PYTHONPATH`
+Run them inside the env (`make shell`, or `conda activate ARL_2d_annotation` with `PYTHONPATH`
 unset). Both first run [examples/prepare.py](examples/prepare.py), which builds the train/val split
 in `output/train/<version>-<detect|segment>/` and never writes into the dataset: whole scenes are held
 out for val (default: the last scene by name; `--val-scenes` / `VAL_SCENES=` to choose), since frames
