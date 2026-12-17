@@ -1,4 +1,4 @@
-# micropilot_2d_annotation
+# ARL_2d_annotation
 
 SAM 3.1 text-prompted segmentation of session camera images → YOLO labels (boxes + masks).
 The 2D sibling of `ARL_2d_annotation`: same session data, same SAM3 pin, but images only —
